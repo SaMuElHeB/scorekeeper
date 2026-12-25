@@ -1,7 +1,7 @@
 {
-  "name": "Barbu – compteur de points",
-  "short_name": "Barbu",
-  "description": "Comptez les points du jeu du Barbu, avec vos propres règles.",
+  "name": "Score – compteur de points",
+  "short_name": "Scorekeeper",
+  "description": "Le compteur de points pour vos parties",
   "lang": "fr",
   "start_url": "/",
   "scope": "/",

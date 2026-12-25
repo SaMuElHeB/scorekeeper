@@ -37,7 +37,7 @@ export default function App() {
     <main className="page home">
       <div className="hero">
         <div className="logo" aria-hidden>♠️</div>
-        <h1>Score</h1>
+        <h1>Scorekeeper</h1>
         <p>Le compteur de points pour vos parties</p>
       </div>
 
