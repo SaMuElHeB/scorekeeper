@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import type { Contract, Game, LineResult, PartInput, SimpleContract } from '../types';
-import { TARGET_LABEL } from '../rules';
-import { ctxOf, emptyInput, itemTotal, partsOf, scoreLine, validatePart, type Ctx } from '../scoring';
-import { fmt, Stepper, tone, TopBar } from './ui';
+import type { Contract, Game, LineResult, PartInput, SimpleContract } from './types';
+import { TARGET_LABEL } from './rules';
+import { ctxOf, emptyInput, itemTotal, partsOf, scoreLine, validatePart, type Ctx } from './scoring';
+import { fmt, Stepper, tone, TopBar } from '../components/ui';
 
 export function LineEntry({ game, contract, onCancel, onSave, onClear }: {
   game: Game; contract: Contract; onCancel: () => void; onSave: (r: LineResult) => void; onClear?: () => void;

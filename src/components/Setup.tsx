@@ -1,23 +1,34 @@
 import { useState } from 'react';
-import type { DeckSize } from '../types';
+import type { DeckSize } from '../barbu/types';
 import { Segmented, TopBar } from './ui';
 
 export interface SetupResult { players: string[]; deck: DeckSize }
 
-export function Setup({ known, setKnown, last, onBack, onStart }: {
+/** Création d'une partie, commune à tous les jeux. */
+export function Setup({ known, setKnown, last, onBack, onStart, minPlayers = 3, maxPlayers = 6, withDeck = false, hint }: {
   known: string[];
   setKnown: (k: string[]) => void;
   last: SetupResult;
   onBack: () => void;
   onStart: (s: SetupResult) => void;
+  minPlayers?: number;
+  maxPlayers?: number;
+  /** Afficher le choix 32 / 52 cartes (Barbu). */
+  withDeck?: boolean;
+  /** Petit texte d'aide sous la liste des joueurs. */
+  hint?: (n: number) => string | null;
 }) {
-  const [players, setPlayers] = useState<string[]>(last.players.filter((p) => known.includes(p)));
+  const [players, setPlayers] = useState<string[]>(
+    last.players.filter((p) => known.includes(p)).slice(0, maxPlayers),
+  );
   const [deck, setDeck] = useState<DeckSize>(last.deck);
   const [draft, setDraft] = useState('');
   const [editing, setEditing] = useState(false);
 
-  const full = players.length >= 6;
+  const full = players.length >= maxPlayers;
   const others = known.filter((k) => !players.includes(k));
+  const missing = minPlayers - players.length;
+  const extra = hint?.(players.length);
 
   const addNew = () => {
     const name = draft.trim().slice(0, 14);
@@ -34,8 +45,13 @@ export function Setup({ known, setKnown, last, onBack, onStart }: {
       <TopBar title="Nouvelle partie" onBack={onBack} />
       <main className="page">
         <section className="card">
-          <h2>Joueurs de la partie <span className="count">{players.length}/6</span></h2>
-          {players.length === 0 && <p className="hint first">Ajoutez de 3 à 6 joueurs, dans l'ordre autour de la table.</p>}
+          <h2>Joueurs de la partie <span className="count">{players.length}/{maxPlayers}</span></h2>
+          {players.length === 0 && (
+            <p className="hint first">
+              Ajoutez {minPlayers === maxPlayers ? minPlayers : `de ${minPlayers} à ${maxPlayers}`} joueurs,
+              dans l'ordre autour de la table.
+            </p>
+          )}
           <ol className="seated">
             {players.map((p, i) => (
               <li key={p}>
@@ -51,6 +67,7 @@ export function Setup({ known, setKnown, last, onBack, onStart }: {
               maxLength={14} disabled={full} />
             <button className="btn primary" type="submit" disabled={!draft.trim() || full}>Ajouter</button>
           </form>
+          {extra && <p className="hint">{extra}</p>}
         </section>
 
         {others.length > 0 && (
@@ -74,21 +91,23 @@ export function Setup({ known, setKnown, last, onBack, onStart }: {
           </section>
         )}
 
-        <section className="card">
-          <h2>Jeu de cartes</h2>
-          <Segmented options={[{ value: 32, label: '32 cartes' }, { value: 52, label: '52 cartes' }]}
-            value={deck} onChange={setDeck} />
-          {players.length >= 3 && (
-            <p className="hint">
-              {Math.floor(deck / players.length)} cartes par joueur
-              {deck % players.length > 0 && ` · retirez ${deck % players.length} petite(s) carte(s) pour que tout le monde en ait autant`}
-            </p>
-          )}
-        </section>
+        {withDeck && (
+          <section className="card">
+            <h2>Jeu de cartes</h2>
+            <Segmented options={[{ value: 32, label: '32 cartes' }, { value: 52, label: '52 cartes' }]}
+              value={deck} onChange={setDeck} />
+            {players.length >= minPlayers && (
+              <p className="hint">
+                {Math.floor(deck / players.length)} cartes par joueur
+                {deck % players.length > 0 && ` · retirez ${deck % players.length} petite(s) carte(s) pour que tout le monde en ait autant`}
+              </p>
+            )}
+          </section>
+        )}
 
-        <button className="btn primary big" disabled={players.length < 3}
+        <button className="btn primary big" disabled={missing > 0}
           onClick={() => onStart({ players, deck })}>
-          {players.length < 3 ? `Encore ${3 - players.length} joueur(s)` : 'Commencer la partie'}
+          {missing > 0 ? `Encore ${missing} joueur${missing > 1 ? 's' : ''}` : 'Commencer la partie'}
         </button>
       </main>
     </>

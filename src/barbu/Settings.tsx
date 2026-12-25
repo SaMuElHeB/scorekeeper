@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import type { Contract, RuleSet } from '../types';
-import { TARGET_LABEL } from '../rules';
-import { NumberField, TopBar } from './ui';
+import type { Contract, RuleSet } from './types';
+import { TARGET_LABEL } from './rules';
+import { NumberField, TopBar } from '../components/ui';
 
 /**
  * Écran du barème. Les modifications restent un brouillon tant qu'on n'a pas

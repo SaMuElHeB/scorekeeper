@@ -38,12 +38,15 @@ export function NumberField({ value, onChange, label, allowNegative = true }: {
   );
 }
 
-export function Stepper({ value, onChange, max }: { value: number; onChange: (v: number) => void; max?: number }) {
+export function Stepper({ value, onChange, max, step = 1 }: {
+  value: number; onChange: (v: number) => void; max?: number; step?: number;
+}) {
   return (
     <span className="stepper">
-      <button type="button" onClick={() => onChange(Math.max(0, value - 1))} disabled={value <= 0} aria-label="Moins">−</button>
-      <output>{value}</output>
-      <button type="button" onClick={() => onChange(value + 1)} disabled={max !== undefined && value >= max} aria-label="Plus">+</button>
+      <button type="button" onClick={() => onChange(Math.max(0, value - step))} disabled={value <= 0} aria-label="Moins">−</button>
+      <output>{String(value).replace('.', ',')}</output>
+      <button type="button" onClick={() => onChange(max !== undefined ? Math.min(max, value + step) : value + step)}
+        disabled={max !== undefined && value >= max} aria-label="Plus">+</button>
     </span>
   );
 }
@@ -63,10 +66,18 @@ export function Segmented<T extends string | number>({ options, value, onChange 
   );
 }
 
-/** Le moins de points gagne : + en rouge, − en vert. */
+/** Barbu (le moins de points gagne) : + en rouge, − en vert. */
 export const tone = (v: number) => (v > 0 ? 'neg' : v < 0 ? 'pos' : '');
 
-/** Classement : le moins de points est 1er (ex aequo = même place). */
+/** Classement du Barbu : le moins de points est 1er (ex aequo = même place). */
 export const places = (t: number[]) => t.map((v) => t.filter((x) => x < v).length + 1);
+
+/** Tarot, Yams (le plus de points gagne) : + en vert, − en rouge. */
+export const toneHigh = (v: number) => (v > 0 ? 'pos' : v < 0 ? 'neg' : '');
+
+/** Classement quand le plus de points gagne. */
+export const placesHigh = (t: number[]) => t.map((v) => t.filter((x) => x > v).length + 1);
+
+export const placeLabel = (p: number) => (p === 1 ? '1er' : `${p}e`);
 
 export const fmt = (n: number) => String(n);

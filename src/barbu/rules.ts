@@ -1,7 +1,5 @@
 import type { RuleSet } from './types';
 
-export const uid = () => Math.random().toString(36).slice(2, 10);
-
 /**
  * Barème par défaut, dans l'ordre de la feuille de score.
  * Les points sont des pénalités : le joueur qui a le MOINS de points gagne.

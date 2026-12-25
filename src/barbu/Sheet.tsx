@@ -1,6 +1,6 @@
-import type { Game } from '../types';
-import { ctxOf, isOver, scoreLine, totals } from '../scoring';
-import { fmt, places, tone, TopBar } from './ui';
+import type { Game } from './types';
+import { ctxOf, isOver, scoreLine, totals } from './scoring';
+import { fmt, places, tone, TopBar } from '../components/ui';
 
 export function Sheet({ game, onBack, onOpenLine, onOpenRules, onFinish }: {
   game: Game; onBack: () => void; onOpenLine: (id: string) => void; onOpenRules: () => void; onFinish: () => void;

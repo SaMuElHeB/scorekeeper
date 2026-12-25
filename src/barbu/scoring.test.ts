@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_RULES } from './rules';
 import type { Game, PerItemContract } from './types';
-import { places } from './components/ui';
+import { places } from '../components/ui';
 import { isOver, itemTotal, scoreLine, totals, validatePart } from './scoring';
 
 const R = DEFAULT_RULES;

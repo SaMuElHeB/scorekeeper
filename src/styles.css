@@ -227,3 +227,71 @@ input:focus, select:focus { outline: 2px solid var(--gold); outline-offset: 1px;
 .savebar .btn { width: 100%; }
 .check { display: flex; align-items: center; gap: 10px; color: var(--paper); font-size: .92rem; }
 .check input { width: 20px; height: 20px; accent-color: var(--red); flex: none; }
+
+/* ---------- Choix du jeu ---------- */
+.hero.small { padding-top: 4px; }
+.hero.small .logo { width: 72px; height: 72px; font-size: 40px; }
+.game-list { display: flex; flex-direction: column; gap: 12px; }
+.game-card {
+  border: 0; width: 100%; text-align: left;
+  display: flex; align-items: center; gap: 14px; padding: 16px;
+}
+.game-card:active { transform: scale(.99); }
+.game-emoji {
+  width: 54px; height: 54px; flex: none; border-radius: 14px; background: var(--paper-2);
+  display: grid; place-items: center; font-size: 30px;
+}
+.game-text { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.game-text b { font: 700 1.35rem var(--display); }
+.game-text small { color: var(--muted); font-size: .85rem; }
+.badge {
+  flex: none; background: var(--gold); color: var(--ink); border-radius: 999px;
+  padding: 4px 10px; font-size: .75rem; font-weight: 700;
+}
+.chevron { color: var(--muted); font-size: 1.6rem; flex: none; }
+
+/* ---------- Tarot ---------- */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.chip.block { justify-content: center; text-align: center; border-radius: 12px; padding: 12px 8px; }
+.row.quick { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 10px; }
+.row.quick .chip { justify-content: center; padding: 8px 0; font-size: .85rem; }
+.hint.flat { margin: 0; }
+.verdict { margin: 12px 0 0; font: 700 1.1rem var(--display); text-align: center; }
+.sheet .num { font: 600 .75rem var(--font); color: var(--muted); min-width: 18px; }
+.sheet .label small.sub, small.sub { display: block; font-size: .72rem; font-weight: 600; color: var(--muted); }
+.sheet .label small.sub.pos { color: var(--green); }
+.sheet .label small.sub.neg { color: var(--red); }
+
+/* ---------- Yams ---------- */
+.sheet.yams tbody th { display: table-cell; padding: 9px 4px; vertical-align: middle; }
+.sheet.yams tbody tr { cursor: default; }
+.sheet.yams tbody tr:active { background: none; }
+.yams-cell { cursor: pointer; color: var(--ink) !important; border-left: 1px solid var(--line); }
+.yams-cell.empty { background: #fffdf7; }
+.yams-cell.crossed { color: var(--muted) !important; font-family: var(--font); font-weight: 600; }
+.yams-cell:active { background: var(--paper-2); }
+.sheet tr.subtotal th, .sheet tr.subtotal td { background: var(--paper-2); font-size: .85rem; padding-top: 7px; padding-bottom: 7px; }
+.sheet tr.subtotal td { color: var(--ink); }
+.sheet tr.subtotal td.pos { color: var(--green); }
+.sheet tr.grandtotal th, .sheet tr.grandtotal td { border-top: 2px solid var(--ink); font-size: 1.05rem; color: var(--ink); }
+
+.overlay {
+  position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.45);
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.sheet-panel {
+  width: 100%; max-width: 560px; background: var(--paper); color: var(--ink);
+  border-radius: 20px 20px 0 0; padding: 18px 16px calc(env(safe-area-inset-bottom) + 18px);
+  display: flex; flex-direction: column; gap: 14px; max-height: 85dvh; overflow-y: auto;
+  box-shadow: 0 -10px 30px rgba(0,0,0,.3);
+}
+.panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.panel-head h2 { margin: 0 0 4px; font: 700 1.2rem var(--display); }
+.pick-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.pick-grid.dense { grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.pick-grid.dense .chip { padding: 10px 0; }
+.pick-grid .chip small { opacity: .7; }
+.btn.full { width: 100%; }
+.panel-actions { margin: 0; }
+.btn.chosen { outline: 3px solid var(--gold); outline-offset: 2px; }
+.sheet-panel .btn.ghost { border-color: var(--line); color: var(--ink); }

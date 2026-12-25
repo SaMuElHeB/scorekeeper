@@ -1,124 +1,59 @@
-import { useState } from 'react';
-import type { Game, RuleSet } from './types';
-import { DEFAULT_RULES, uid } from './rules';
-import { findContract, isOver, totals } from './scoring';
 import { useStored } from './storage';
-import { Setup, type SetupResult } from './components/Setup';
-import { Sheet } from './components/Sheet';
-import { LineEntry } from './components/LineEntry';
-import { Settings } from './components/Settings';
-import { fmt } from './components/ui';
+import { BarbuApp } from './barbu/BarbuApp';
+import { TarotApp } from './tarot/TarotApp';
+import { YamsApp } from './yams/YamsApp';
 
-type Screen =
-  | { name: 'home' }
-  | { name: 'setup' }
-  | { name: 'sheet' }
-  | { name: 'line'; id: string }
-  | { name: 'settings'; from: 'home' | 'sheet' };
+type Jeu = 'barbu' | 'tarot' | 'yams';
+
+const JEUX: { id: Jeu; nom: string; emoji: string; desc: string; key: string }[] = [
+  { id: 'barbu', nom: 'Barbu', emoji: '🧔', desc: '3 à 6 joueurs · 32 ou 52 cartes', key: 'barbu2.game' },
+  { id: 'tarot', nom: 'Tarot', emoji: '🃏', desc: '3 à 5 joueurs · règle officielle', key: 'tarot.game' },
+  { id: 'yams', nom: 'Yams', emoji: '🎲', desc: '1 à 6 joueurs · 5 dés', key: 'yams.game' },
+];
+
+/** Y a-t-il une partie en cours pour ce jeu ? (lecture directe, sans garder d'état) */
+function hasGame(key: string): boolean {
+  try {
+    const raw = localStorage.getItem(key);
+    return !!raw && raw !== 'null';
+  } catch {
+    return false;
+  }
+}
 
 export default function App() {
-  const [screen, setScreen] = useState<Screen>({ name: 'home' });
-  const [game, setGame] = useStored<Game | null>('barbu2.game', null);
-  const [archive, setArchive] = useStored<Game[]>('barbu2.archive', []);
-  const [rules, setRules] = useStored<RuleSet>('barbu3.rules', DEFAULT_RULES);
+  const [jeu, setJeu] = useStored<Jeu | null>('app.jeu', null);
+  // Joueurs enregistrés, communs à tous les jeux (même clé qu'avant pour garder les noms).
   const [known, setKnown] = useStored<string[]>('barbu2.players', []);
-  const [last, setLast] = useStored<SetupResult>('barbu2.last', { players: [], deck: 32 });
 
-  const go = (s: Screen) => { setScreen(s); window.scrollTo(0, 0); };
+  const open = (j: Jeu | null) => { setJeu(j); window.scrollTo(0, 0); };
+  const props = { known, setKnown, onExit: () => open(null) };
 
-  const archiveCurrent = () => {
-    if (game && Object.keys(game.results).length) setArchive((a) => [game, ...a].slice(0, 30));
-  };
+  if (jeu === 'barbu') return <BarbuApp {...props} />;
+  if (jeu === 'tarot') return <TarotApp {...props} />;
+  if (jeu === 'yams') return <YamsApp {...props} />;
 
-  if (screen.name === 'setup') {
-    return <Setup known={known} setKnown={setKnown} last={last} onBack={() => go({ name: 'home' })}
-      onStart={(s) => {
-        archiveCurrent();
-        setLast(s);
-        setGame({ id: uid(), createdAt: Date.now(), players: s.players, deck: s.deck,
-          rules: structuredClone(rules), results: {} });
-        go({ name: 'sheet' });
-      }} />;
-  }
-
-  if (screen.name === 'sheet' && game) {
-    return <Sheet game={game} onBack={() => go({ name: 'home' })} onOpenLine={(id) => go({ name: 'line', id })}
-      onOpenRules={() => go({ name: 'settings', from: 'sheet' })}
-      onFinish={() => { archiveCurrent(); setGame(null); go({ name: 'home' }); }} />;
-  }
-
-  if (screen.name === 'line' && game) {
-    const contract = findContract(game.rules, screen.id);
-    if (contract) {
-      const { [contract.id]: _, ...rest } = game.results;
-      return <LineEntry key={contract.id} game={game} contract={contract} onCancel={() => go({ name: 'sheet' })}
-        onSave={(r) => { setGame({ ...game, results: { ...game.results, [contract.id]: r } }); go({ name: 'sheet' }); }}
-        onClear={game.results[contract.id] ? () => {
-          if (!confirm('Effacer les points de cette manche ?')) return;
-          setGame({ ...game, results: rest });
-          go({ name: 'sheet' });
-        } : undefined} />;
-    }
-  }
-
-  if (screen.name === 'settings') {
-    const inGame = screen.from === 'sheet' && !!game;
-    const back = () => go(inGame ? { name: 'sheet' } : { name: 'home' });
-    return <Settings rules={inGame ? game.rules : rules} inGame={inGame} onBack={back}
-      onSave={(r, keepForNext) => {
-        if (inGame) setGame({ ...game, rules: r });
-        if (keepForNext) setRules(r);
-        back();
-      }} />;
-  }
-
-  // ---- Accueil ----
-  const t = game ? totals(game) : [];
-  const played = game ? Object.keys(game.results).length : 0;
   return (
     <main className="page home">
       <div className="hero">
-        <div className="logo" aria-hidden>🧔</div>
-        <h1>Barbu</h1>
-        <p>Le compteur de points</p>
+        <div className="logo" aria-hidden>🎴</div>
+        <h1>Score</h1>
+        <p>Le compteur de points pour vos parties</p>
       </div>
 
-      {game && (
-        <button className="card current-game" onClick={() => go({ name: 'sheet' })}>
-          <span className="label">
-            Partie en cours · {isOver(game) ? 'terminée' : `${played}/${game.rules.contracts.length} manches`}
-          </span>
-          <span className="players">
-            {game.players.map((p, i) => <span key={i}>{p} <b>{fmt(t[i])}</b></span>)}
-          </span>
-          <span className="cta">Reprendre ›</span>
-        </button>
-      )}
-
-      <button className="btn primary big" onClick={() => {
-        if (game && !confirm('Une partie est en cours. En commencer une nouvelle ? (l’actuelle sera archivée)')) return;
-        go({ name: 'setup' });
-      }}>Nouvelle partie</button>
-      <button className="btn ghost big" onClick={() => go({ name: 'settings', from: 'home' })}>Barème des points</button>
-
-      {archive.length > 0 && (
-        <section className="card">
-          <h2>Dernières parties</h2>
-          <ul className="archive">
-            {archive.map((g) => {
-              const tt = totals(g);
-              const best = tt.indexOf(Math.min(...tt));
-              return (
-                <li key={g.id}>
-                  <span>{new Date(g.createdAt).toLocaleDateString('fr-FR')} · {g.players.length} joueurs</span>
-                  <span>🏆 {g.players[best]} <b>{fmt(tt[best])}</b></span>
-                </li>
-              );
-            })}
-          </ul>
-          <button className="btn ghost small" onClick={() => confirm('Effacer l’historique ?') && setArchive([])}>Effacer</button>
-        </section>
-      )}
+      <div className="game-list">
+        {JEUX.map((j) => (
+          <button key={j.id} className="card game-card" onClick={() => open(j.id)}>
+            <span className="game-emoji" aria-hidden>{j.emoji}</span>
+            <span className="game-text">
+              <b>{j.nom}</b>
+              <small>{j.desc}</small>
+            </span>
+            {hasGame(j.key) && <span className="badge">En cours</span>}
+            <span className="chevron" aria-hidden>›</span>
+          </button>
+        ))}
+      </div>
     </main>
   );
 }
